@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gamepad Analyzer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">
+        <svg viewBox="0 0 36 36" fill="none">
+          <rect x="6" y="12" width="24" height="12" rx="6" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="11" cy="18" r="2" fill="currentColor"/>
+          <circle cx="25" cy="18" r="2" fill="currentColor"/>
+          <rect x="16" y="15" width="4" height="2" rx="0.75" fill="currentColor"/>
+          <rect x="16" y="19" width="4" height="2" rx="0.75" fill="currentColor"/>
+          <rect x="14" y="17" width="2" height="2" rx="0.75" fill="currentColor" transform="rotate(90 14 17)"/>
+          <rect x="20" y="17" width="2" height="2" rx="0.75" fill="currentColor" transform="rotate(90 20 17)"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Gamepad Analyzer</h1>
+        <p class="subtitle">Professional Controller Diagnostics</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="status-pill">
+        <div class="dot" id="dot"></div>
+        <span id="status-txt">No controller</span>
+      </div>
+      <div class="stat-pill"><span class="pill-lbl">Device</span><span class="pill-val" id="device-name">—</span></div>
+      <div class="stat-pill"><span class="pill-lbl">Poll</span><span class="pill-val" id="poll-hz">—</span></div>
+      <div class="stat-pill"><span class="pill-lbl">FPS</span><span class="pill-val" id="fps-disp">—</span></div>
+      <div class="stat-pill"><span class="pill-lbl">Time</span><span class="pill-val mono" id="time-disp">—</span></div>
+    </div>
+  </header>
+
+  <!-- CONNECT SCREEN -->
+  <div id="connect-view" class="connect-view">
+    <div class="connect-inner">
+      <div class="connect-icon">
+        <svg viewBox="0 0 60 60" fill="none">
+          <rect x="10" y="20" width="40" height="20" rx="10" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="18" cy="30" r="3.5" fill="currentColor"/>
+          <circle cx="42" cy="30" r="3.5" fill="currentColor"/>
+          <rect x="26" y="24" width="8" height="3" rx="1.25" fill="currentColor"/>
+          <rect x="26" y="33" width="8" height="3" rx="1.25" fill="currentColor"/>
+          <rect x="23" y="27" width="3" height="6" rx="1.25" fill="currentColor"/>
+          <rect x="34" y="27" width="3" height="6" rx="1.25" fill="currentColor"/>
+        </svg>
+      </div>
+      <h2>Connect a controller</h2>
+      <p>Plug in your gamepad and press any button to begin diagnostics.</p>
+      <div class="connect-tips">
+        <div class="tip">Supports Xbox, PlayStation, Switch Pro, and generic HID controllers</div>
+        <div class="tip">Real-time stick, trigger, button, and vibration analysis</div>
+        <div class="tip">Snapback, drift, circularity, and analog health diagnostics</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN DASHBOARD -->
+  <div id="main-view" class="hidden">
+
+    <nav class="tabs">
+      <button class="tab active" data-t="sticks">Sticks</button>
+      <button class="tab" data-t="buttons">Buttons</button>
+      <button class="tab" data-t="triggers">Triggers</button>
+      <button class="tab" data-t="vibration">Vibration</button>
+      <button class="tab" data-t="analytics">Analytics</button>
+      <button class="tab" data-t="snapback">Snapback</button>
+      <button class="tab" data-t="circularity">Circularity</button>
+      <button class="tab" data-t="drift">Drift</button>
+      <button class="tab" data-t="summary">Summary</button>
+    </nav>
+
+    <!-- STICKS -->
+    <div class="tab-panel active" id="tp-sticks">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Left Stick</span><span class="badge" id="ls-badge">Healthy</span></div>
+          <div class="stick-layout">
+            <canvas id="ls-c" width="190" height="190"></canvas>
+            <div class="stick-data">
+              <div class="axis-row"><span class="axis-lbl">X</span><div class="axis-track"><div class="axis-fill" id="ls-xb"></div></div><span class="axis-val" id="ls-xv">0.000</span></div>
+              <div class="axis-row"><span class="axis-lbl">Y</span><div class="axis-track"><div class="axis-fill" id="ls-yb"></div></div><span class="axis-val" id="ls-yv">0.000</span></div>
+              <div class="mini-grid">
+                <div class="mini-stat"><div class="ms-lbl">Magnitude</div><div class="ms-val" id="ls-mag">0.000</div></div>
+                <div class="mini-stat"><div class="ms-lbl">Angle</div><div class="ms-val" id="ls-ang">0°</div></div>
+                <div class="mini-stat"><div class="ms-lbl">Jitter</div><div class="ms-val" id="ls-jit">0.0000</div></div>
+                <div class="mini-stat"><div class="ms-lbl">Noise</div><div class="ms-val" id="ls-noi">0.0000</div></div>
+                <div class="mini-stat"><div class="ms-lbl">Drift avg</div><div class="ms-val" id="ls-drv">0.0000</div></div>
+                <div class="mini-stat"><div class="ms-lbl">Center spd</div><div class="ms-val" id="ls-csp">—</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="heatmap-row">
+            <div class="hm-col"><div class="sec-lbl">Heatmap</div><canvas id="ls-hm" width="110" height="110"></canvas><button class="ghost-btn" onclick="clearHM('ls')">Clear</button></div>
+            <div class="dz-col"><div class="sec-lbl">Deadzone — <span id="ls-dz-v">0.10</span></div><input type="range" id="ls-dz" min="0" max="0.5" step="0.01" value="0.10"></div>
+          </div>
+          <div class="wave-section"><div class="sec-lbl">Oscilloscope</div><canvas id="ls-w" width="600" height="52" class="wave-canvas"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">Right Stick</span><span class="badge" id="rs-badge">Healthy</span></div>
+          <div class="stick-layout">
+            <canvas id="rs-c" width="190" height="190"></canvas>
+            <div class="stick-data">
+              <div class="axis-row"><span class="axis-lbl">X</span><div class="axis-track"><div class="axis-fill rs" id="rs-xb"></div></div><span class="axis-val" id="rs-xv">0.000</span></div>
+              <div class="axis-row"><span class="axis-lbl">Y</span><div class="axis-track"><div class="axis-fill rs" id="rs-yb"></div></div><span class="axis-val" id="rs-yv">0.000</span></div>
+              <div class="mini-grid">
+                <div class="mini-stat"><div class="ms-lbl">Magnitude</div><div class="ms-val" id="rs-mag">0.000</div></div>
+                <div class="mini-stat"><div class="ms-lbl">Angle</div><div class="ms-val" id="rs-ang">0°</div></div>
+                <div class="mini-stat"><div class="ms-lbl">Jitter</div><div class="ms-val" id="rs-jit">0.0000</div></div>
+                <div class="mini-stat"><div class="ms-lbl">Noise</div><div class="ms-val" id="rs-noi">0.0000</div></div>
+                <div class="mini-stat"><div class="ms-lbl">Drift avg</div><div class="ms-val" id="rs-drv">0.0000</div></div>
+                <div class="mini-stat"><div class="ms-lbl">Center spd</div><div class="ms-val" id="rs-csp">—</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="heatmap-row">
+            <div class="hm-col"><div class="sec-lbl">Heatmap</div><canvas id="rs-hm" width="110" height="110"></canvas><button class="ghost-btn" onclick="clearHM('rs')">Clear</button></div>
+            <div class="dz-col"><div class="sec-lbl">Deadzone — <span id="rs-dz-v">0.10</span></div><input type="range" id="rs-dz" min="0" max="0.5" step="0.01" value="0.10"></div>
+          </div>
+          <div class="wave-section"><div class="sec-lbl">Oscilloscope</div><canvas id="rs-w" width="600" height="52" class="wave-canvas"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BUTTONS -->
+    <div class="tab-panel" id="tp-buttons">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Button Tester</span>
+          <label class="toggle-label"><input type="checkbox" id="aud-tog"> Audio feedback</label>
+        </div>
+        <div id="btn-grid" class="btn-grid"></div>
+        <div class="stats-row">
+          <div class="stat-box"><div class="sb-lbl">Total presses</div><div class="sb-val" id="t-presses">0</div></div>
+          <div class="stat-box"><div class="sb-lbl">Fastest interval</div><div class="sb-val" id="t-fast">— ms</div></div>
+          <div class="stat-box"><div class="sb-lbl">Spam rate</div><div class="sb-val" id="t-spam">0 /s</div></div>
+          <div class="stat-box"><div class="sb-lbl">Last button</div><div class="sb-val" id="t-last">—</div></div>
+        </div>
+        <div class="log-header"><span class="sec-lbl" style="margin:0">Input log</span><button class="ghost-btn" onclick="document.getElementById('btn-log').innerHTML=''">Clear</button></div>
+        <div class="log-box" id="btn-log"></div>
+      </div>
+    </div>
+
+    <!-- TRIGGERS -->
+    <div class="tab-panel" id="tp-triggers">
+      <div class="grid-2" style="margin-bottom:14px">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Left Trigger (LT)</span></div>
+          <div class="trig-layout">
+            <div class="trig-bar-wrap"><div class="trig-fill" id="lt-bar"></div><div class="trig-lbl-over" id="lt-bar-lbl">0.000</div></div>
+            <div class="trig-stats">
+              <div class="mini-stat"><div class="ms-lbl">Value</div><div class="ms-val" id="lt-val">0.000</div></div>
+              <div class="mini-stat"><div class="ms-lbl">Peak</div><div class="ms-val" id="lt-pk">0.000</div></div>
+              <div class="mini-stat"><div class="ms-lbl">Average</div><div class="ms-val" id="lt-avg">0.000</div></div>
+              <div class="mini-stat"><div class="ms-lbl">Response</div><div class="ms-val" id="lt-rsp">—</div></div>
+            </div>
+          </div>
+          <div class="wave-section"><div class="sec-lbl">Waveform</div><canvas id="lt-w" width="600" height="56" class="wave-canvas"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Right Trigger (RT)</span></div>
+          <div class="trig-layout">
+            <div class="trig-bar-wrap"><div class="trig-fill rs" id="rt-bar"></div><div class="trig-lbl-over" id="rt-bar-lbl">0.000</div></div>
+            <div class="trig-stats">
+              <div class="mini-stat"><div class="ms-lbl">Value</div><div class="ms-val" id="rt-val">0.000</div></div>
+              <div class="mini-stat"><div class="ms-lbl">Peak</div><div class="ms-val" id="rt-pk">0.000</div></div>
+              <div class="mini-stat"><div class="ms-lbl">Average</div><div class="ms-val" id="rt-avg">0.000</div></div>
+              <div class="mini-stat"><div class="ms-lbl">Response</div><div class="ms-val" id="rt-rsp">—</div></div>
+            </div>
+          </div>
+          <div class="wave-section"><div class="sec-lbl">Waveform</div><canvas id="rt-w" width="600" height="56" class="wave-canvas"></canvas></div>
+        </div>
+      </div>
+      <div class="card"><div class="card-header"><span class="card-title">Simultaneous — LT vs RT</span></div><canvas id="tc-w" width="1200" height="72" class="wave-canvas"></canvas></div>
+    </div>
+
+    <!-- VIBRATION -->
+    <div class="tab-panel" id="tp-vibration">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Vibration Lab</span><span class="badge info" id="vib-st">Ready</span></div>
+        <div class="vib-layout">
+          <div class="vib-sliders">
+            <div class="slider-item"><label>Intensity — <span id="vi-v">0.75</span></label><input type="range" id="vi" min="0" max="1" step="0.01" value="0.75"></div>
+            <div class="slider-item"><label>Left motor — <span id="vl-v">1.0</span></label><input type="range" id="vl" min="0" max="1" step="0.01" value="1.0"></div>
+            <div class="slider-item"><label>Right motor — <span id="vr-v">1.0</span></label><input type="range" id="vr" min="0" max="1" step="0.01" value="1.0"></div>
+          </div>
+          <div class="vib-btns">
+            <button class="action-btn" onclick="doVib(200)">0.2 s</button>
+            <button class="action-btn" onclick="doVib(1000)">1 s</button>
+            <button class="action-btn" onclick="doVib(5000)">5 s</button>
+            <button class="action-btn" onclick="doVibMotor('left')">Left only</button>
+            <button class="action-btn" onclick="doVibMotor('right')">Right only</button>
+            <button class="action-btn" id="vib-inf-btn" onclick="toggleInfVib()">Infinite</button>
+            <button class="action-btn danger" onclick="stopVib()">Stop</button>
+          </div>
+        </div>
+        <div class="wave-section" style="margin-top:20px"><div class="sec-lbl">Vibration waveform</div><canvas id="vib-w" width="1200" height="60" class="wave-canvas"></canvas></div>
+      </div>
+    </div>
+
+    <!-- ANALYTICS -->
+    <div class="tab-panel" id="tp-analytics">
+      <div class="grid-2" style="margin-bottom:14px">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Performance Scores</span></div>
+          <div class="scores-list">
+            <div class="score-row"><span class="score-lbl">Stability</span><div class="score-track"><div class="score-fill" id="sc-stab"></div></div><span class="score-pct" id="sc-stab-p">—</span></div>
+            <div class="score-row"><span class="score-lbl">Circularity</span><div class="score-track"><div class="score-fill" id="sc-circ"></div></div><span class="score-pct" id="sc-circ-p">—</span></div>
+            <div class="score-row"><span class="score-lbl">Drift-free</span><div class="score-track"><div class="score-fill" id="sc-drf"></div></div><span class="score-pct" id="sc-drf-p">—</span></div>
+            <div class="score-row"><span class="score-lbl">Analog health</span><div class="score-track"><div class="score-fill" id="sc-ah"></div></div><span class="score-pct" id="sc-ah-p">—</span></div>
+            <div class="score-row"><span class="score-lbl">Polling consistency</span><div class="score-track"><div class="score-fill" id="sc-poll"></div></div><span class="score-pct" id="sc-poll-p">—</span></div>
+          </div>
+        </div>
+        <div class="card"><div class="card-header"><span class="card-title">Diagnostics</span></div><div id="recos"></div></div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-header"><span class="card-title">Polling rate history</span><span class="badge" id="poll-badge">Stable</span></div>
+        <canvas id="poll-w" width="1200" height="70" class="wave-canvas"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Tools</span></div>
+        <div class="tools-row">
+          <button class="ghost-btn wide" onclick="doExport()">Export JSON</button>
+          <button class="ghost-btn wide" id="rec-btn" onclick="toggleRec()">Record input</button>
+          <button class="ghost-btn wide" onclick="resetAll()">New session</button>
+          <div class="fps-ctrl"><label>FPS cap</label><select id="fps-sel" onchange="setFpsCap(this.value)"><option value="0">Unlimited</option><option value="60" selected>60</option><option value="30">30</option></select></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SNAPBACK -->
+    <div class="tab-panel" id="tp-snapback">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Snapback / Rebound Detector</span><span class="badge" id="sb-sev-badge">Normal</span></div>
+        <div class="grid-4" style="margin-bottom:16px">
+          <div class="stat-box"><div class="sb-lbl">LS snapback</div><div class="sb-val" id="sb-ls">—%</div></div>
+          <div class="stat-box"><div class="sb-lbl">RS snapback</div><div class="sb-val" id="sb-rs">—%</div></div>
+          <div class="stat-box"><div class="sb-lbl">Peak rebound</div><div class="sb-val" id="sb-pk">0.000</div></div>
+          <div class="stat-box"><div class="sb-lbl">Direction</div><div class="sb-val" id="sb-dir">—</div></div>
+        </div>
+        <div class="sev-row">
+          <div class="sev active" id="sev-n" data-s="NORMAL">Normal</div>
+          <div class="sev" id="sev-l" data-s="LIGHT">Light</div>
+          <div class="sev" id="sev-m" data-s="MODERATE">Moderate</div>
+          <div class="sev danger" id="sev-s" data-s="SEVERE">Severe</div>
+        </div>
+        <div class="wave-section"><div class="sec-lbl">Rebound waveform — X axis</div><canvas id="sbx-w" width="1200" height="70" class="wave-canvas"></canvas></div>
+        <div class="wave-section"><div class="sec-lbl">Rebound waveform — Y axis</div><canvas id="sby-w" width="1200" height="70" class="wave-canvas"></canvas></div>
+        <div class="info-box">Push the stick to full deflection in any direction, then release quickly. Any rebound past center is recorded as a snapback event.</div>
+        <div style="margin-top:16px"><div class="sec-lbl">Event log</div><div class="log-box" id="sb-log"></div></div>
+      </div>
+    </div>
+
+    <!-- CIRCULARITY -->
+    <div class="tab-panel" id="tp-circularity">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Circularity Test</span><span class="badge info" id="circ-badge">Inactive</span></div>
+        <div class="circ-layout">
+          <canvas id="circ-c" width="260" height="260" class="circ-canvas"></canvas>
+          <div class="circ-data">
+            <div class="mini-stat"><div class="ms-lbl">Avg. circular error</div><div class="ms-val" id="circ-ae">—</div></div>
+            <div class="mini-stat"><div class="ms-lbl">Max deviation</div><div class="ms-val" id="circ-md">—</div></div>
+            <div class="mini-stat"><div class="ms-lbl">Edge consistency</div><div class="ms-val" id="circ-ec">—%</div></div>
+            <div class="mini-stat"><div class="ms-lbl">Gate type</div><div class="ms-val" id="circ-gt">Unknown</div></div>
+            <div class="mini-stat full-span"><div class="ms-lbl">Rating</div><div class="ms-val large" id="circ-rat">—</div></div>
+          </div>
+        </div>
+        <div class="circ-controls">
+          <button class="action-btn" onclick="startCirc()">Start test</button>
+          <button class="action-btn" onclick="stopCirc()">Stop</button>
+          <button class="ghost-btn" onclick="clearCirc()">Clear</button>
+        </div>
+        <div class="info-box">Slowly rotate the left stick in a complete circle at maximum deflection. The system maps the gate shape and computes consistency.</div>
+      </div>
+    </div>
+
+    <!-- DRIFT -->
+    <div class="tab-panel" id="tp-drift">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Drift Detector</span><span class="badge" id="drft-badge">Monitoring</span></div>
+        <div class="drift-threshold"><div class="sec-lbl">Drift threshold — <span id="dth-v">0.05</span></div><input type="range" id="dth" min="0.01" max="0.2" step="0.01" value="0.05" style="max-width:300px"></div>
+        <div class="grid-2" style="margin-top:20px">
+          <div>
+            <div class="sec-lbl">Left stick — idle movement</div>
+            <div class="drift-axes">
+              <div class="drift-axis"><span class="axis-lbl">X</span><div class="drift-track"><div class="drift-fill" id="ld-xb"></div></div><span class="axis-val" id="ld-xv">0.0000</span></div>
+              <div class="drift-axis"><span class="axis-lbl">Y</span><div class="drift-track"><div class="drift-fill" id="ld-yb"></div></div><span class="axis-val" id="ld-yv">0.0000</span></div>
+            </div>
+            <canvas id="ld-w" width="600" height="52" class="wave-canvas" style="margin-top:10px"></canvas>
+          </div>
+          <div>
+            <div class="sec-lbl">Right stick — idle movement</div>
+            <div class="drift-axes">
+              <div class="drift-axis"><span class="axis-lbl">X</span><div class="drift-track"><div class="drift-fill" id="rd-xb"></div></div><span class="axis-val" id="rd-xv">0.0000</span></div>
+              <div class="drift-axis"><span class="axis-lbl">Y</span><div class="drift-track"><div class="drift-fill" id="rd-yb"></div></div><span class="axis-val" id="rd-yv">0.0000</span></div>
+            </div>
+            <canvas id="rd-w" width="600" height="52" class="wave-canvas" style="margin-top:10px"></canvas>
+          </div>
+        </div>
+        <div id="drift-warns" style="margin-top:16px"></div>
+      </div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="tab-panel" id="tp-summary">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Diagnostic Summary</span></div>
+        <div class="summary-score">
+          <div class="ring-wrap">
+            <canvas id="ring-c" width="180" height="180"></canvas>
+            <div class="ring-overlay"><div class="ring-num" id="ovr-score">—</div><div class="ring-sub">Overall</div></div>
+          </div>
+        </div>
+        <div class="grid-3" style="margin-bottom:20px">
+          <div class="stat-box"><div class="sb-lbl">Analog quality</div><div class="sb-val" id="sum-aq">—</div></div>
+          <div class="stat-box"><div class="sb-lbl">Competitive readiness</div><div class="sb-val" id="sum-comp">—</div></div>
+          <div class="stat-box"><div class="sb-lbl">Estimated wear</div><div class="sb-val" id="sum-wear">—</div></div>
+          <div class="stat-box"><div class="sb-lbl">Controller type</div><div class="sb-val" id="sum-type">—</div></div>
+          <div class="stat-box"><div class="sb-lbl">Hall effect estimate</div><div class="sb-val" id="sum-hall">—</div></div>
+          <div class="stat-box"><div class="sb-lbl">Session duration</div><div class="sb-val" id="sum-sess">—</div></div>
+        </div>
+        <div class="action-box" id="sum-action">Connect controller and run tests to generate recommendation.</div>
+        <div class="tools-row">
+          <button class="action-btn" onclick="doExport()">Export report</button>
+          <button class="action-btn" onclick="resetAll()">New session</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="notifs" class="notifs"></div>
+<script src="script.js"></script>
+</body>
+</html>
